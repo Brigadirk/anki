@@ -18,8 +18,9 @@ export async function postProto<T>(
     const { alertOnError = true, signal = undefined } = options;
     try {
         const inputBytes = input.toBinary();
-        const path = `/_anki/${method}`;
+        const path = `${apiBase()}${method}`;
         const outputBytes = await postProtoInner(path, inputBytes, opChangesType, signal);
+        tellHost(method);
         return outputType.fromBinary(outputBytes);
     } catch (err) {
         if (
@@ -28,6 +29,28 @@ export async function postProto<T>(
             alert(err);
         }
         throw err;
+    }
+}
+
+// Omnilord: where the backend's methods are. Anki serves them at /_anki/; a page served under another path (see
+// paths.base in svelte.config.js) sets globalThis.ankiApiBase to its own.
+function apiBase(): string {
+    return (globalThis as { ankiApiBase?: string }).ankiApiBase ?? "/_anki/";
+}
+
+// Omnilord: methods that mean "this page is done" in the desktop app, where Qt closes the window. A page in a frame
+// tells the app around it instead.
+const HOST_METHODS = new Set([
+    "deckOptionsRequireClose",
+    "importDone",
+    "importDialogRequireClose",
+    "searchInBrowser",
+    "changeNotetype",
+]);
+
+function tellHost(method: string): void {
+    if (HOST_METHODS.has(method) && typeof window !== "undefined" && window.parent !== window) {
+        window.parent.postMessage({ type: "anki-host", method }, location.origin);
     }
 }
 

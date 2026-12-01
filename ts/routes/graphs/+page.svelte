@@ -20,6 +20,10 @@ License: GNU AGPL, version 3 or later; http://www.gnu.org/licenses/agpl.html
     import TodayStats from "./TodayStats.svelte";
     import TrueRetention from "./TrueRetention.svelte";
 
+    // Omnilord: ?search= picks what the graphs cover (did:<id> for one deck); without it, the current deck.
+    const initialSearch =
+        new URLSearchParams(window.location.search).get("search") || "deck:current";
+
     const graphs = [
         TodayStats,
         FutureDue,
@@ -40,7 +44,7 @@ License: GNU AGPL, version 3 or later; http://www.gnu.org/licenses/agpl.html
 
 <GraphsPage
     {graphs}
-    initialSearch="deck:current"
+    {initialSearch}
     initialDays={365}
     controller={RangeBox}
 />

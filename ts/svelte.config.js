@@ -32,7 +32,9 @@ const config = {
             crawl: false,
             entries: [],
         },
-        paths: {},
+        // Omnilord: the pages can live under a path of their own (ANKI_WEB_BASE, e.g. /api/x/flashcards/anki)
+        // instead of the site's root, so another app can serve them next to its own.
+        paths: { base: process.env.ANKI_WEB_BASE || "" },
         csp: { mode: "hash", directives: { "script-src": ["'self'"] } },
     },
 };
